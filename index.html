@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html class="dark" lang="uk">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>FocusFlow — Розумний Помодоро для Учнів</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-tint": "#ffb4a5",
+                        "on-tertiary": "#003737",
+                        "on-secondary-fixed": "#002105",
+                        "on-primary-container": "#630900",
+                        "surface-container": "#2a1c19",
+                        "on-secondary-container": "#9aff99",
+                        "inverse-surface": "#f7ddd8",
+                        "on-background": "#f7ddd8",
+                        "inverse-on-surface": "#3d2d29",
+                        "on-primary-fixed": "#3f0400",
+                        "secondary-fixed-dim": "#77dc7a",
+                        "secondary-fixed": "#93f993",
+                        "outline": "#a98a83",
+                        "on-surface": "#f7ddd8",
+                        "on-surface-variant": "#e2bfb8",
+                        "surface-container-high": "#362623",
+                        "primary-fixed": "#ffdad3",
+                        "surface-container-highest": "#41312e",
+                        "secondary-container": "#007924",
+                        "primary": "#ffb4a5",
+                        "surface-dim": "#1d100e",
+                        "on-tertiary-fixed-variant": "#004f50",
+                        "surface-container-lowest": "#170b09",
+                        "error": "#ffb4ab",
+                        "on-primary": "#650900",
+                        "primary-container": "#ff6347",
+                        "on-tertiary-container": "#003535",
+                        "outline-variant": "#5a413c",
+                        "surface-container-low": "#261815",
+                        "inverse-primary": "#b12c16",
+                        "on-primary-fixed-variant": "#8f1100",
+                        "error-container": "#93000a",
+                        "on-error": "#690005",
+                        "surface-bright": "#463532",
+                        "on-tertiary-fixed": "#002020",
+                        "primary-fixed-dim": "#ffb4a5",
+                        "background": "#1d100e",
+                        "tertiary-fixed": "#7af5f6",
+                        "on-error-container": "#ffdad6",
+                        "tertiary-container": "#00a7a8",
+                        "on-secondary-fixed-variant": "#005316",
+                        "surface": "#1d100e",
+                        "surface-variant": "#41312e",
+                        "tertiary": "#5ad9d9",
+                        "on-secondary": "#00390c",
+                        "tertiary-fixed-dim": "#5ad9d9",
+                        "secondary": "#77dc7a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "xs": "4px",
+                        "sm": "8px",
+                        "margin-mobile": "16px",
+                        "md": "16px",
+                        "gutter": "20px",
+                        "xl": "48px",
+                        "margin-desktop": "64px",
+                        "lg": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Montserrat"],
+                        "label-md": ["Montserrat"],
+                        "body-md": ["Montserrat"],
+                        "title-md": ["Montserrat"],
+                        "display-lg": ["Montserrat"],
+                        "headline-lg-mobile": ["Montserrat"],
+                        "body-lg": ["Montserrat"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "title-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            min-height: 100dvh;
+            font-family: 'Montserrat', sans-serif;
+        }
+        .timer-circle {
+            transition: stroke-dashoffset 0.1s linear;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background selection:bg-primary/30 selection:text-primary pb-28">
+
+<!-- Top App Bar -->
+<header class="bg-surface fixed top-0 w-full h-16 flex justify-between items-center px-gutter z-50 border-b border-outline-variant/10">
+    <div onclick="switchTab('timer')" class="flex items-center gap-2 active:scale-95 transition-transform duration-200 cursor-pointer">
+        <span class="material-symbols-outlined text-primary text-3xl animate-pulse" style="font-variation-settings: 'FILL' 1;">timer</span>
+        <span class="font-headline-lg-mobile text-primary tracking-tight">FocusFlow</span>
+    </div>
+    
+    <!-- Student XP Level Badge -->
+    <div class="flex items-center gap-2 bg-surface-container-high px-3 py-1.5 rounded-full border border-outline-variant/20">
+        <span class="material-symbols-outlined text-secondary text-sm" style="font-variation-settings: 'FILL' 1;">stars</span>
+        <div class="text-left">
+            <p class="text-[10px] text-on-surface-variant font-bold leading-none">Рівень <span id="user-level">1</span></p>
+            <div class="w-16 h-1.5 bg-background rounded-full mt-1 overflow-hidden">
+                <div id="user-xp-bar" class="bg-secondary h-full transition-all duration-300" style="width: 10%"></div>
+            </div>
+        </div>
+        <span id="user-xp-text" class="text-[10px] text-secondary font-bold font-mono">10/100 XP</span>
+    </div>
+</header>
+
+<!-- Success Toast Notification -->
+<div id="toast" class="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 bg-secondary-container text-on-secondary-container px-4 py-3 rounded-xl shadow-lg border border-secondary/20 flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300">
+    <span class="material-symbols-outlined text-xl" id="toast-icon">task_alt</span>
+    <span class="font-body-md font-semibold" id="toast-message">Чудова робота!</span>
+</div>
+
+<!-- Main Content Canvas -->
+<main class="pt-20 px-gutter max-w-xl mx-auto space-y-md">
+
+    <!-- ========================================== -->
+    <!-- 1. TAB: TIMER                              -->
+    <!-- ========================================== -->
+    <section id="tab-timer" class="tab-content active space-y-md">
+        
+        <!-- Quick Preset Pill Selectors -->
+        <div class="flex gap-2 justify-center py-1 overflow-x-auto">
+            <button onclick="setTimerType('focus')" id="btn-type-focus" class="px-4 py-2 rounded-full text-xs font-bold transition-all border border-primary/20 bg-primary text-on-primary">
+                📚 Навчання (25 хв)
+            </button>
+            <button onclick="setTimerType('short')" id="btn-type-short" class="px-4 py-2 rounded-full text-xs font-bold transition-all border border-outline-variant/30 text-on-surface-variant hover:bg-surface-container-high">
+                ☕ Перерва (5 хв)
+            </button>
+            <button onclick="setTimerType('long')" id="btn-type-long" class="px-4 py-2 rounded-full text-xs font-bold transition-all border border-outline-variant/30 text-on-surface-variant hover:bg-surface-container-high">
+                🌴 Довга (15 хв)
+            </button>
+        </div>
+
+        <!-- Big Circular Countdown Timer -->
+        <div class="bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant/10 flex flex-col items-center justify-center relative overflow-hidden">
+            <div class="absolute top-3 right-3 flex items-center gap-1 bg-surface-container-high px-2.5 py-1 rounded-full text-[10px] text-primary font-bold">
+                <span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+                <span id="focus-rank-badge">Бронза</span>
+            </div>
+
+            <!-- SVG Circle Timer -->
+            <div class="relative w-64 h-64 flex items-center justify-center">
+                <svg class="w-full h-full transform -rotate-90">
+                    <!-- Background circle -->
+                    <circle cx="128" cy="128" r="110" stroke-width="8" stroke="currentColor" class="text-surface-container" fill="transparent" />
+                    <!-- Animated countdown circle -->
+                    <circle id="timer-progress" cx="128" cy="128" r="110" stroke-width="10" stroke="currentColor" class="text-primary timer-circle" stroke-dasharray="691.15" stroke-dashoffset="0" stroke-linecap="round" fill="transparent" />
+                </svg>
+                
+                <!-- Inner Digital Display -->
+                <div class="absolute flex flex-col items-center justify-center text-center">
+                    <span id="timer-label" class="text-xs uppercase tracking-widest text-on-surface-variant font-bold mb-1">Фокусування</span>
+                    <span id="timer-display" class="text-5xl font-extrabold font-mono text-on-surface tracking-tight">25:00</span>
+                    <span id="active-task-display" class="text-xs text-primary font-medium max-w-[180px] truncate mt-2">Виберіть завдання</span>
+                </div>
+            </div>
+
+            <!-- Interactive Timer Controls -->
+            <div class="flex items-center gap-4 mt-4 w-full justify-center">
+                <button onclick="resetTimer()" class="w-12 h-12 rounded-xl border border-outline-variant/20 hover:bg-surface-container-high flex items-center justify-center transition-colors active:scale-90" title="Скинути">
+                    <span class="material-symbols-outlined text-on-surface-variant text-xl">replay</span>
+                </button>
+                
+                <button onclick="toggleTimer()" id="btn-timer-toggle" class="px-8 py-3.5 bg-primary text-on-primary rounded-2xl font-bold flex items-center gap-2 shadow-lg shadow-primary/20 hover:brightness-110 active:scale-95 transition-all text-sm">
+                    <span class="material-symbols-outlined text-lg" id="btn-timer-icon" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+                    <span id="btn-timer-text">Почати фокус</span>
+                </button>
+
+                <button onclick="skipTimer()" class="w-12 h-12 rounded-xl border border-outline-variant/20 hover:bg-surface-container-high flex items-center justify-center transition-colors active:scale-90" title="Пропустити">
+                    <span class="material-symbols-outlined text-on-surface-variant text-xl">skip_next</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Student Plant Growth Card (Gamification) -->
+        <div class="bg-surface-container-low rounded-xl p-4 border border-outline-variant/10 flex items-center gap-4 relative overflow-hidden">
+            <div class="absolute -right-6 -bottom-6 opacity-10">
+                <span class="material-symbols-outlined text-8xl text-secondary">eco</span>
+            </div>
+            <!-- Interactive Visual Plant Element -->
+            <div class="w-16 h-16 rounded-xl bg-surface-container-high border border-outline-variant/10 flex items-center justify-center text-3xl shrink-0 select-none shadow-inner" id="plant-stage-icon">
+                🌱
+            </div>
+            <div class="flex-1">
+                <div class="flex justify-between items-center mb-1">
+                    <h3 class="font-bold text-xs text-on-surface uppercase tracking-wider">Рослинка фокусу</h3>
+                    <span id="plant-stage-name" class="text-[11px] text-secondary font-semibold bg-secondary/10 px-2 py-0.5 rounded-full">Паросток</span>
+                </div>
+                <p class="text-xs text-on-surface-variant mb-2">Завершуй томати, щоб виростити Золотий Томат!</p>
+                <div class="w-full h-2 bg-surface-container-highest rounded-full overflow-hidden">
+                    <div id="plant-growth-bar" class="bg-secondary h-full transition-all duration-300" style="width: 10%"></div>
+                </div>
+                <p id="plant-growth-text" class="text-[10px] text-on-surface-variant mt-1">До наступної стадії: 1 томат</p>
+            </div>
+        </div>
+
+        <!-- Dynamic Tasks & Homework Section -->
+        <div class="bg-surface-container-low rounded-xl p-4 border border-outline-variant/10 space-y-3">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h3 class="font-title-md text-on-surface text-base">Мій план на сьогодні</h3>
+                    <p class="text-[11px] text-on-surface-variant">Вибери предмет перед стартом таймера</p>
+                </div>
+                <button onclick="openAddTaskModal()" class="flex items-center gap-1 text-xs text-primary font-bold hover:underline">
+                    <span class="material-symbols-outlined text-sm">add</span> Додати
+                </button>
+            </div>
+
+            <!-- Task List container -->
+            <div class="space-y-2 max-h-48 overflow-y-auto pr-1" id="tasks-container">
+                <!-- Dynamically populated tasks -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 2. TAB: STATISTICS                         -->
+    <!-- ========================================== -->
+    <section id="tab-stats" class="tab-content space-y-md">
+        
+        <!-- Summary Cards Layout -->
+        <section class="grid grid-cols-2 gap-md">
+            <div class="bg-surface-container-low rounded-xl p-md border border-outline-variant/10 flex flex-col items-center text-center">
+                <span class="material-symbols-outlined text-primary text-2xl mb-xs animate-bounce" style="font-variation-settings: 'FILL' 1;">nutrition</span>
+                <span class="font-headline-lg text-primary" id="stat-total-tomatoes">0</span>
+                <span class="font-label-md text-on-surface-variant uppercase tracking-wider">Всього томатів</span>
+            </div>
+            <div class="bg-surface-container-low rounded-xl p-md border border-outline-variant/10 flex flex-col items-center text-center">
+                <span class="material-symbols-outlined text-secondary text-2xl mb-xs" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+                <span class="font-headline-lg text-secondary" id="stat-streak">0</span>
+                <span class="font-label-md text-on-surface-variant uppercase tracking-wider">Денна серія</span>
+            </div>
+            <div class="bg-surface-container-low rounded-xl p-md border border-outline-variant/10 flex flex-col items-center text-center">
+                <span class="material-symbols-outlined text-tertiary text-2xl mb-xs" style="font-variation-settings: 'FILL' 1;">schedule</span>
+                <span class="font-headline-lg text-tertiary" id="stat-total-time">0 хв</span>
+                <span class="font-label-md text-on-surface-variant uppercase tracking-wider">Час навчання</span>
+            </div>
+            <div class="bg-surface-container-low rounded-xl p-md border border-outline-variant/10 flex flex-col items-center text-center">
+                <span class="material-symbols-outlined text-outline text-2xl mb-xs" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+                <span class="font-headline-lg text-on-surface" id="stat-focus-rank">Бронза</span>
+                <span class="font-label-md text-on-surface-variant uppercase tracking-wider">Ранг фокусу</span>
+            </div>
+        </section>
+
+        <!-- Weekly Progress Bar Chart (Dynamic) -->
+        <div class="bg-surface-container-lowest rounded-xl p-md border border-outline-variant/10 flex flex-col">
+            <div class="flex justify-between items-start mb-lg">
+                <div>
+                    <h2 class="font-title-md text-on-surface">Прогрес за тиждень</h2>
+                    <p class="font-body-md text-on-surface-variant" id="stat-weekly-avg">В середньому: 0 сесій / день</p>
+                </div>
+                <div class="flex items-center gap-xs text-on-secondary-container bg-secondary-container px-3 py-1 rounded-full text-[10px] font-bold">
+                    <span class="material-symbols-outlined text-sm">trending_up</span>
+                    <span>Супер темп</span>
+                </div>
+            </div>
+            <div class="flex items-end justify-between gap-sm h-48 pt-4">
+                <!-- Days are rendered dynamically via script -->
+                <div class="flex-1 flex flex-col items-center gap-xs h-full" id="bar-mon">
+                    <div class="w-full bg-primary-container/10 rounded-t-lg relative flex items-end h-full">
+                        <div class="w-full bg-primary-container/40 rounded-t-lg transition-all duration-500 h-[0%]" id="bar-mon-fill"></div>
+                    </div>
+                    <span class="text-[10px] text-on-surface-variant font-bold">Пн</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-xs h-full" id="bar-tue">
+                    <div class="w-full bg-primary-container/10 rounded-t-lg relative flex items-end h-full">
+                        <div class="w-full bg-primary-container/40 rounded-t-lg transition-all duration-500 h-[0%]" id="bar-tue-fill"></div>
+                    </div>
+                    <span class="text-[10px] text-on-surface-variant font-bold">Вт</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-xs h-full" id="bar-wed">
+                    <div class="w-full bg-primary-container/10 rounded-t-lg relative flex items-end h-full">
+                        <div class="w-full bg-primary-container/40 rounded-t-lg transition-all duration-500 h-[0%]" id="bar-wed-fill"></div>
+                    </div>
+                    <span class="text-[10px] text-on-surface-variant font-bold">Ср</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-xs h-full" id="bar-thu">
+                    <div class="w-full bg-primary-container/10 rounded-t-lg relative flex items-end h-full">
+                        <div class="w-full bg-primary-container/40 rounded-t-lg transition-all duration-500 h-[0%]" id="bar-thu-fill"></div>
+                    </div>
+                    <span class="text-[10px] text-on-surface-variant font-bold">Чт</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-xs h-full" id="bar-fri">
+                    <div class="w-full bg-primary/20 rounded-t-lg relative flex items-end h-full">
+                        <div class="w-full bg-primary rounded-t-lg transition-all duration-500 shadow-[0_0_12px_rgba(255,180,165,0.3)] h-[0%]" id="bar-fri-fill"></div>
+                    </div>
+                    <span class="text-[10px] text-primary font-bold">Пт</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-xs h-full" id="bar-sat">
+                    <div class="w-full bg-primary-container/10 rounded-t-lg relative flex items-end h-full">
+                        <div class="w-full bg-primary-container/20 rounded-t-lg transition-all duration-500 h-[0%]" id="bar-sat-fill"></div>
+                    </div>
+                    <span class="text-[10px] text-on-surface-variant font-bold">Сб</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-xs h-full" id="bar-sun">
+                    <div class="w-full bg-primary-container/10 rounded-t-lg relative flex items-end h-full">
+                        <div class="w-full bg-primary-container/20 rounded-t-lg transition-all duration-500 h-[0%]" id="bar-sun-fill"></div>
+                    </div>
+                    <span class="text-[10px] text-on-surface-variant font-bold">Нд</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Success Journal Calendar View -->
+        <div class="bg-surface-container-lowest rounded-xl p-md border border-outline-variant/10">
+            <div class="flex items-center justify-between mb-md">
+                <h2 class="font-title-md text-on-surface" id="calendar-title">Травень 2026</h2>
+                <div class="flex gap-sm">
+                    <button onclick="changeMonth(-1)" class="material-symbols-outlined text-on-surface-variant hover:bg-surface-container-high rounded-full p-1 transition-colors">chevron_left</button>
+                    <button onclick="changeMonth(1)" class="material-symbols-outlined text-on-surface-variant hover:bg-surface-container-high rounded-full p-1 transition-colors">chevron_right</button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-7 gap-y-sm text-center">
+                <span class="text-[10px] text-outline font-bold uppercase">Пн</span>
+                <span class="text-[10px] text-outline font-bold uppercase">Вт</span>
+                <span class="text-[10px] text-outline font-bold uppercase">Ср</span>
+                <span class="text-[10px] text-outline font-bold uppercase">Чт</span>
+                <span class="text-[10px] text-outline font-bold uppercase">Пт</span>
+                <span class="text-[10px] text-outline font-bold uppercase">Сб</span>
+                <span class="text-[10px] text-outline font-bold uppercase">Нд</span>
+                
+                <!-- Days will be dynamically generated by JS -->
+                <div id="calendar-days" class="contents"></div>
+            </div>
+            
+            <div class="mt-md pt-md border-t border-outline-variant/10">
+                <div class="flex items-center gap-md">
+                    <div class="h-10 w-10 rounded-full overflow-hidden bg-surface-container-high shrink-0 ring-1 ring-outline-variant/20 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">emoji_events</span>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-on-surface italic" id="motivation-quote">"Маленькі кроки ведуть до великих знань."</p>
+                        <p class="text-[10px] text-on-surface-variant" id="motivation-subtitle">Почни сьогодні перше завдання!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 3. TAB: BADGES                             -->
+    <!-- ========================================== -->
+    <section id="tab-badges" class="tab-content space-y-md">
+        <div class="bg-surface-container-low rounded-xl p-4 border border-outline-variant/10">
+            <h2 class="font-title-md text-on-surface mb-1">Учнівські досягнення</h2>
+            <p class="text-xs text-on-surface-variant mb-4">Навчайся стабільно та відкривай нові унікальні значки!</p>
+            
+            <div class="grid grid-cols-2 gap-3" id="achievements-grid">
+                <!-- Badge 1 -->
+                <div class="bg-surface-container-high p-3 rounded-xl border border-outline-variant/10 flex flex-col items-center text-center transition-all duration-300" id="badge-first-step">
+                    <div class="w-14 h-14 bg-surface-container-highest rounded-full flex items-center justify-center border border-outline-variant/10 mb-2 badge-icon">
+                        <span class="material-symbols-outlined text-2xl text-outline-variant">school</span>
+                    </div>
+                    <span class="text-xs text-on-surface font-bold">Перший крок</span>
+                    <span class="text-[10px] text-on-surface-variant mt-1">Завершити 1 Помодоро</span>
+                </div>
+
+                <!-- Badge 2 -->
+                <div class="bg-surface-container-high p-3 rounded-xl border border-outline-variant/10 flex flex-col items-center text-center transition-all duration-300" id="badge-marathon">
+                    <div class="w-14 h-14 bg-surface-container-highest rounded-full flex items-center justify-center border border-outline-variant/10 mb-2 badge-icon">
+                        <span class="material-symbols-outlined text-2xl text-outline-variant">local_fire_department</span>
+                    </div>
+                    <span class="text-xs text-on-surface font-bold">Гарячий стрік</span>
+                    <span class="text-[10px] text-on-surface-variant mt-1">Серія з 3 днів навчання</span>
+                </div>
+
+                <!-- Badge 3 -->
+                <div class="bg-surface-container-high p-3 rounded-xl border border-outline-variant/10 flex flex-col items-center text-center transition-all duration-300" id="badge-master">
+                    <div class="w-14 h-14 bg-surface-container-highest rounded-full flex items-center justify-center border border-outline-variant/10 mb-2 badge-icon">
+                        <span class="material-symbols-outlined text-2xl text-outline-variant">auto_awesome</span>
+                    </div>
+                    <span class="text-xs text-on-surface font-bold">Майстер фокусу</span>
+                    <span class="text-[10px] text-on-surface-variant mt-1">Завершити 10 Помодоро</span>
+                </div>
+
+                <!-- Badge 4 -->
+                <div class="bg-surface-container-high p-3 rounded-xl border border-outline-variant/10 flex flex-col items-center text-center transition-all duration-300" id="badge-botanist">
+                    <div class="w-14 h-14 bg-surface-container-highest rounded-full flex items-center justify-center border border-outline-variant/10 mb-2 badge-icon">
+                        <span class="material-symbols-outlined text-2xl text-outline-variant">psychology</span>
+                    </div>
+                    <span class="text-xs text-on-surface font-bold">Супер-Учень</span>
+                    <span class="text-[10px] text-on-surface-variant mt-1">Досягти 5 рівня розвитку</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Interactive Tip of the Day -->
+        <div class="bg-primary/10 rounded-xl p-4 border border-primary/20 flex gap-3">
+            <span class="material-symbols-outlined text-primary text-2xl" style="font-variation-settings: 'FILL' 1;">tips_and_updates</span>
+            <div>
+                <h4 class="text-xs font-bold text-primary uppercase tracking-wider">Порада для навчання</h4>
+                <p class="text-xs text-on-surface mt-1" id="student-tip">Після кожних 4 томатів обов'язково роби довгу перерву (15-20 хвилин), щоб дати мозку можливість структурувати отриману інформацію.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 4. TAB: SETTINGS                           -->
+    <!-- ========================================== -->
+    <section id="tab-settings" class="tab-content space-y-md">
+        <div class="bg-surface-container-low rounded-xl p-4 border border-outline-variant/10 space-y-4">
+            <h2 class="font-title-md text-on-surface">Налаштування додатку</h2>
+            
+            <!-- Quick Preconfigured Student Profiles -->
+            <div class="space-y-2">
+                <label class="text-xs text-on-surface-variant font-bold uppercase tracking-wider">Учнівські профілі</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="applyPreset(25, 5, 15)" class="p-2 bg-surface-container-high rounded-xl border border-outline-variant/20 hover:border-primary/50 text-left transition-all active:scale-95">
+                        <h4 class="text-xs font-bold text-on-surface">Стандартний (25/5)</h4>
+                        <p class="text-[10px] text-on-surface-variant mt-0.5">Класичне фокусування</p>
+                    </button>
+                    <button onclick="applyPreset(45, 15, 20)" class="p-2 bg-surface-container-high rounded-xl border border-outline-variant/20 hover:border-primary/50 text-left transition-all active:scale-95">
+                        <h4 class="text-xs font-bold text-on-surface">Інтенсивний (45/15)</h4>
+                        <p class="text-[10px] text-on-surface-variant mt-0.5">Шкільний урок + Велика перерва</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Custom Timer Inputs -->
+            <div class="grid grid-cols-3 gap-2 pt-2">
+                <div>
+                    <label class="text-[10px] text-on-surface-variant font-bold uppercase block mb-1">Фокус (хв)</label>
+                    <input type="number" id="input-focus-time" value="25" min="1" max="90" class="w-full bg-surface-container-high border border-outline-variant/30 rounded-lg text-sm p-2 text-center text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+                </div>
+                <div>
+                    <label class="text-[10px] text-on-surface-variant font-bold uppercase block mb-1">Перерва (хв)</label>
+                    <input type="number" id="input-short-time" value="5" min="1" max="45" class="w-full bg-surface-container-high border border-outline-variant/30 rounded-lg text-sm p-2 text-center text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+                </div>
+                <div>
+                    <label class="text-[10px] text-on-surface-variant font-bold uppercase block mb-1">Довга (хв)</label>
+                    <input type="number" id="input-long-time" value="15" min="1" max="60" class="w-full bg-surface-container-high border border-outline-variant/30 rounded-lg text-sm p-2 text-center text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+                </div>
+            </div>
+
+            <!-- Custom Sound and Alert Preferences -->
+            <div class="space-y-3 pt-2">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-xs font-bold text-on-surface uppercase tracking-wider">Мелодія закінчення</h3>
+                        <p class="text-[10px] text-on-surface-variant">Програється, коли час вичерпано</p>
+                    </div>
+                    <select id="sound-type" class="bg-surface-container-high text-xs text-on-surface border border-outline-variant/30 rounded-lg p-2 focus:border-primary outline-none">
+                        <option value="bell">🔔 Шкільний дзвінок</option>
+                        <option value="chime">✨ Космічний гонг</option>
+                        <option value="none">🔇 Без звуку</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center justify-between pt-2">
+                    <div>
+                        <h3 class="text-xs font-bold text-on-surface uppercase tracking-wider">Озвучення натискань</h3>
+                        <p class="text-[10px] text-on-surface-variant">Інтерактивні кліки кнопок</p>
+                    </div>
+                    <input type="checkbox" id="toggle-click-sounds" checked class="rounded bg-surface-container-high border-outline-variant/30 text-primary focus:ring-primary">
+                </div>
+            </div>
+
+            <!-- Save Settings Button -->
+            <button onclick="saveCustomSettings()" class="w-full py-3 bg-primary text-on-primary rounded-xl font-bold text-sm active:scale-[0.98] transition-all hover:brightness-110">
+                Зберегти налаштування
+            </button>
+        </div>
+
+        <!-- Progress Reset / Danger Zone -->
+        <div class="bg-surface-container-low rounded-xl p-4 border border-error/20 space-y-2">
+            <h3 class="text-xs font-bold text-error uppercase tracking-wider">Небезпечна зона</h3>
+            <p class="text-[11px] text-on-surface-variant">Ви можете скинути весь прогрес навчання (томати, рівні, таски) і почати з нуля.</p>
+            <button onclick="resetFullAppProgress()" class="text-xs text-error border border-error/30 hover:bg-error/10 px-3 py-2 rounded-lg font-bold transition-all active:scale-95">
+                Очистити всі дані додатку
+            </button>
+        </div>
+    </section>
+
+</main>
+
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 w-full z-50 flex justify-around items-center px-4 py-3 bg-surface-container-low border-t border-outline-variant/10">
+    <button onclick="switchTab('timer')" id="nav-timer" class="flex flex-col items-center justify-center text-primary p-2 transition-all active:scale-90">
+        <span class="material-symbols-outlined text-2xl" id="nav-timer-icon" style="font-variation-settings: 'FILL' 1;">timer</span>
+        <span class="font-label-md text-[10px] mt-1 uppercase tracking-wider">Таймер</span>
+    </button>
+    <button onclick="switchTab('stats')" id="nav-stats" class="flex flex-col items-center justify-center text-on-surface-variant p-2 transition-all active:scale-90">
+        <span class="material-symbols-outlined text-2xl" id="nav-stats-icon">bar_chart</span>
+        <span class="font-label-md text-[10px] mt-1 uppercase tracking-wider">Статистика</span>
+    </button>
+    <button onclick="switchTab('badges')" id="nav-badges" class="flex flex-col items-center justify-center text-on-surface-variant p-2 transition-all active:scale-90">
+        <span class="material-symbols-outlined text-2xl" id="nav-badges-icon">military_tech</span>
+        <span class="font-label-md text-[10px] mt-1 uppercase tracking-wider">Значки</span>
+    </button>
+    <button onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center text-on-surface-variant p-2 transition-all active:scale-90">
+        <span class="material-symbols-outlined text-2xl" id="nav-settings-icon">settings</span>
+        <span class="font-label-md text-[10px] mt-1 uppercase tracking-wider">Налашт.</span>
+    </button>
+</nav>
+
+<!-- ========================================== -->
+<!-- 5. MODALS & DIALOGS                        -->
+<!-- ========================================== -->
+
+<!-- Add Task Modal -->
+<div id="modal-add-task" class="fixed inset-0 z-50 bg-background/80 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-300">
+    <div class="bg-surface-container-low border border-outline-variant/20 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
+        <div class="flex justify-between items-center">
+            <h3 class="font-title-md text-on-surface">Нове завдання</h3>
+            <button onclick="closeAddTaskModal()" class="material-symbols-outlined text-on-surface-variant hover:text-on-surface">close</button>
+        </div>
+        
+        <div class="space-y-3">
+            <div>
+                <label class="text-[10px] text-on-surface-variant font-bold uppercase block mb-1">Назва завдання / теми</label>
+                <input type="text" id="task-name-input" placeholder="напр., Домашня з математики" class="w-full bg-surface-container-high border border-outline-variant/30 rounded-lg text-sm p-2 text-on-surface focus:border-primary outline-none">
+            </div>
+
+            <!-- Subject Presets selection -->
+            <div>
+                <label class="text-[10px] text-on-surface-variant font-bold uppercase block mb-1">Шкільний предмет</label>
+                <select id="task-subject-input" class="w-full bg-surface-container-high border border-outline-variant/30 rounded-lg text-sm p-2 text-on-surface focus:border-primary outline-none">
+                    <option value="📚 Математика">📚 Математика</option>
+                    <option value="📝 Мова та література">📝 Мова та література</option>
+                    <option value="🇬🇧 Іноземна мова">🇬🇧 Іноземна мова</option>
+                    <option value="🧪 Фізика / Хімія">🧪 Фізика / Хімія</option>
+                    <option value="🌍 Історія / Географія">🌍 Історія / Географія</option>
+                    <option value="💻 Інформатика">💻 Інформатика</option>
+                    <option value="🎨 Інше хобі">🎨 Інше хобі</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="text-[10px] text-on-surface-variant font-bold uppercase block mb-1">Очікувана кількість томатів (🍅)</label>
+                <div class="flex gap-2">
+                    <input type="number" id="task-est-tomatoes" value="2" min="1" max="10" class="w-16 bg-surface-container-high border border-outline-variant/30 rounded-lg text-sm p-2 text-center text-on-surface focus:border-primary outline-none">
+                    <span class="text-xs text-on-surface-variant flex items-center">один томат = 25 хв навчання</span>
+                </div>
+            </div>
+        </div>
+
+        <button onclick="addNewTask()" class="w-full py-2.5 bg-primary text-on-primary rounded-xl font-bold text-sm transition-all active:scale-95">
+            Додати у мій план
+        </button>
+    </div>
+</div>
+
+<!-- Complete Task Celebration modal -->
+<div id="modal-celebrate" class="fixed inset-0 z-50 bg-background/90 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-300">
+    <div class="bg-surface-container-low border border-primary/30 rounded-2xl w-full max-w-sm p-6 text-center space-y-4 shadow-2xl relative overflow-hidden">
+        <div class="absolute -top-10 -left-10 w-24 h-24 bg-primary/20 rounded-full blur-2xl"></div>
+        <div class="absolute -bottom-10 -right-10 w-24 h-24 bg-secondary/20 rounded-full blur-2xl"></div>
+        
+        <span class="material-symbols-outlined text-6xl text-primary animate-bounce inline-block" style="font-variation-settings: 'FILL' 1;">emoji_events</span>
+        <h2 class="font-headline-lg-mobile text-primary">Чудовий фокус!</h2>
+        <p class="text-sm text-on-surface" id="celebrate-achievement-desc">Ти успішно закінчив свій навчальний Помодоро!</p>
+        
+        <div class="bg-surface-container-high p-3 rounded-xl border border-outline-variant/10 text-left space-y-1">
+            <div class="flex justify-between text-xs font-semibold">
+                <span class="text-on-surface-variant">Отримано досвіду:</span>
+                <span class="text-secondary">+100 XP 🌟</span>
+            </div>
+            <div class="flex justify-between text-xs font-semibold">
+                <span class="text-on-surface-variant">Томати вирощено:</span>
+                <span class="text-primary">+1 🍅</span>
+            </div>
+        </div>
+
+        <button onclick="closeCelebrateModal()" class="w-full py-2.5 bg-secondary text-on-secondary rounded-xl font-bold text-sm transition-all active:scale-95">
+            Продовжувати навчання
+        </button>
+    </div>
+</div>
+
+
+<!-- ========================================== -->
+<!-- 6. APP SCRIPT & ENGINE                     -->
+<!-- ========================================== -->
+<script>
+    // --- Application State Manager ---
+    let appState = {
+        totalTomatoes: 0,
+        streak: 0,
+        totalFocusMinutes: 0,
+        xp: 0,
+        level: 1,
+        activeTab: 'timer',
+        timerType: 'focus', // 'focus', 'short', 'long'
+        timerStatus: 'paused', // 'running', 'paused'
+        timeLeft: 1500, // in seconds (25 mins)
+        currentTotalTime: 1500, // preset total time
+        soundPreference: 'bell', // 'bell', 'chime', 'none'
+        clickSoundsEnabled: true,
+        tasks: [],
+        activeTaskId: null,
+        plantStage: 1, // 1 to 5
+        unlockedBadges: [],
+        history: {}, // Format: { "YYYY-MM-DD": count }
+        lastFocusDate: null // "YYYY-MM-DD"
+    };
+
+    // --- Audio Synthesis Engine (Web Audio API) ---
+    const AudioEngine = {
+        ctx: null,
+        
+        init() {
+            if (!this.ctx) {
+                this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        },
+
+        playTone(frequency, type, duration, volume) {
+            try {
+                this.init();
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gainNode = this.ctx.createGain();
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(frequency, now);
+
+                gainNode.gain.setValueAtTime(volume, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                osc.connect(gainNode);
+                gainNode.connect(this.ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + duration);
+            } catch (e) {
+                console.log("Audio play failed: ", e);
+            }
+        },
+
+        playClick() {
+            if (!appState.clickSoundsEnabled) return;
+            this.playTone(800, 'sine', 0.08, 0.05);
+        },
+
+        playBell() {
+            this.init();
+            if (appState.soundPreference === 'none') return;
+            
+            const now = this.ctx.currentTime;
+            
+            if (appState.soundPreference === 'bell') {
+                // Classic energetic school-bell simulation
+                let interval = setInterval(() => {
+                    this.playTone(987.77, 'triangle', 0.05, 0.15); // B5 note fast pulse
+                    this.playTone(1318.51, 'triangle', 0.05, 0.15); // E6
+                }, 80);
+                setTimeout(() => clearInterval(interval), 1500);
+            } else if (appState.soundPreference === 'chime') {
+                // Majestic, soothing cosmic chime
+                const freqs = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6 chords
+                freqs.forEach((freq, idx) => {
+                    setTimeout(() => {
+                        this.playTone(freq, 'sine', 1.5, 0.15);
+                    }, idx * 150);
+                });
+            }
+        }
+    };
+
+    // --- Student Advice Bank ---
+    const STUDENT_TIPS = [
+        "Після кожних 4 томатів обов'язково роби довгу перерву (15-20 хвилин).",
+        "Вимкни сповіщення на телефоні та відклади його — це збільшить фокус на 80%!",
+        "Пий більше води під час перерви. Твоєму мозку потрібен кисень і волога.",
+        "Побудуй свій план уроків заздалегідь: спочатку роби найважчі завдання.",
+        "Перед початком навчання провітри кімнату. Свіже повітря покращує роботу мозку!"
+    ];
+
+    // --- Student Motivation Quotes ---
+    const MOTIVATION_QUOTES = [
+        { quote: "Маленькі кроки ведуть до великих знань.", subtitle: "Зроби сьогодні на 1 томат більше!" },
+        { quote: "Успіх складається з щоденних маленьких перемог.", subtitle: "Ти вже випередив тих, хто лінується!" },
+        { quote: "Дисципліна — це вибір між тим, чого ти хочеш зараз, і тим, чого хочеш найбільше.", subtitle: "Твоє майбутнє формується прямо зараз." },
+        { quote: "Найкращий спосіб передбачити майбутнє — створити його.", subtitle: "Ти крутий! Продовжуй рух вперед!" }
+    ];
+
+    // --- Local Storage Management ---
+    function loadSavedData() {
+        const saved = localStorage.getItem('focusflow_student_data');
+        if (saved) {
+            try {
+                const parsed = JSON.parse(saved);
+                appState = { ...appState, ...parsed };
+                // Ensure array fields exist
+                if (!appState.tasks) appState.tasks = [];
+                if (!appState.unlockedBadges) appState.unlockedBadges = [];
+                if (!appState.history) appState.history = {};
+            } catch (e) {
+                console.error("Помилка читання збережених даних", e);
+            }
+        } else {
+            // Generate some mockup historical focus data for demonstration in calendar
+            const today = getTodayDateString();
+            appState.history = {};
+            // Mock a couple of tomatoes in past days
+            appState.history[getRelativeDateString(-1)] = 2;
+            appState.history[getRelativeDateString(-2)] = 3;
+            appState.history[getRelativeDateString(-3)] = 1;
+            appState.history[getRelativeDateString(-5)] = 4;
+            appState.streak = 3;
+            appState.totalTomatoes = 10;
+            appState.totalFocusMinutes = 250;
+            appState.xp = 180;
+            appState.level = 2;
+            appState.plantStage = 2;
+            
+            // Add some mock student tasks
+            appState.tasks = [
+                { id: 1, name: "Домашня вправа 45 з геометрії", subject: "📚 Математика", est: 2, completed: 0, done: false },
+                { id: 2, name: "Читати параграф 12 з Історії України", subject: "🌍 Історія / Географія", est: 1, completed: 1, done: true },
+                { id: 3, name: "Підготувати 5 речень англійською про хобі", subject: "🇬🇧 Іноземна мова", est: 2, completed: 0, done: false }
+            ];
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem('focusflow_student_data', JSON.stringify(appState));
+    }
+
+    // Helper date functions
+    function getTodayDateString() {
+        const d = new Date();
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    function getRelativeDateString(offsetDays) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    // --- Core Timer System Variables ---
+    let timerInterval = null;
+    let customFocusPreset = 25;
+    let customShortPreset = 5;
+    let customLongPreset = 15;
+
+    // --- App Navigation & Tab Engine ---
+    function switchTab(tabId) {
+        AudioEngine.playClick();
+        appState.activeTab = tabId;
+        
+        // Hide all tabs
+        document.querySelectorAll('.tab-content').forEach(section => {
+            section.classList.remove('active');
+        });
+        // Remove active class from nav icons
+        document.querySelectorAll('nav button').forEach(btn => {
+            btn.classList.remove('text-primary');
+            btn.classList.add('text-on-surface-variant');
+            const iconSpan = btn.querySelector('.material-symbols-outlined');
+            if (iconSpan) {
+                iconSpan.style.fontVariationSettings = "'FILL' 0";
+            }
+        });
+
+        // Show selected tab
+        const activeSection = document.getElementById(`tab-${tabId}`);
+        if (activeSection) {
+            activeSection.classList.add('active');
+        }
+
+        // Highlight selected nav button
+        const activeNav = document.getElementById(`nav-${tabId}`);
+        if (activeNav) {
+            activeNav.classList.remove('text-on-surface-variant');
+            activeNav.classList.add('text-primary');
+            const iconSpan = activeNav.querySelector('.material-symbols-outlined');
+            if (iconSpan) {
+                iconSpan.style.fontVariationSettings = "'FILL' 1";
+            }
+        }
+
+        // Dynamic view refresh triggers
+        if (tabId === 'stats') {
+            refreshStatsView();
+        } else if (tabId === 'badges') {
+            refreshBadgesView();
+        } else if (tabId === 'settings') {
+            refreshSettingsView();
+        }
+    }
+
+    // --- Timer Type Controller ---
+    function setTimerType(type) {
+        AudioEngine.playClick();
+        appState.timerType = type;
+        
+        // Pause current timer if running
+        if (appState.timerStatus === 'running') {
+            pauseCountdown();
+        }
+
+        // Style presets appropriately
+        const types = ['focus', 'short', 'long'];
+        types.forEach(t => {
+            const btn = document.getElementById(`btn-type-${t}`);
+            if (t === type) {
+                btn.className = "px-4 py-2 rounded-full text-xs font-bold transition-all border border-primary/20 bg-primary text-on-primary";
+            } else {
+                btn.className = "px-4 py-2 rounded-full text-xs font-bold transition-all border border-outline-variant/30 text-on-surface-variant hover:bg-surface-container-high";
+            }
+        });
+
+        // Load times from settings
+        let minutes = 25;
+        const lbl = document.getElementById('timer-label');
+        const progressCircle = document.getElementById('timer-progress');
+        
+        if (type === 'focus') {
+            minutes = customFocusPreset;
+            lbl.innerText = "Фокусування";
+            progressCircle.className = "text-primary timer-circle";
+        } else if (type === 'short') {
+            minutes = customShortPreset;
+            lbl.innerText = "Коротка перерва";
+            progressCircle.className = "text-secondary timer-circle";
+        } else if (type === 'long') {
+            minutes = customLongPreset;
+            lbl.innerText = "Довга перерва";
+            progressCircle.className = "text-tertiary timer-circle";
+        }
+
+        appState.timeLeft = minutes * 60;
+        appState.currentTotalTime = minutes * 60;
+        updateTimerUI();
+    }
+
+    // --- Timer Logical Controls ---
+    function toggleTimer() {
+        AudioEngine.playClick();
+        if (appState.timerStatus === 'running') {
+            pauseCountdown();
+        } else {
+            startCountdown();
+        }
+    }
+
+    function startCountdown() {
+        appState.timerStatus = 'running';
+        
+        // Update control button UI
+        document.getElementById('btn-timer-text').innerText = "Пауза";
+        document.getElementById('btn-timer-icon').innerText = "pause";
+        
+        timerInterval = setInterval(() => {
+            if (appState.timeLeft > 0) {
+                appState.timeLeft--;
+                
+                // Track cumulative focus time (every minute)
+                if (appState.timerType === 'focus' && (appState.currentTotalTime - appState.timeLeft) % 60 === 0) {
+                    addXp(4); // Earn 4 XP per focus minute
+                }
+                
+                updateTimerUI();
+            } else {
+                handleTimerComplete();
+            }
+        }, 1000);
+    }
+
+    function pauseCountdown() {
+        appState.timerStatus = 'paused';
+        document.getElementById('btn-timer-text').innerText = "Почати фокус";
+        document.getElementById('btn-timer-icon').innerText = "play_arrow";
+        clearInterval(timerInterval);
+    }
+
+    function resetTimer() {
+        AudioEngine.playClick();
+        pauseCountdown();
+        appState.timeLeft = appState.currentTotalTime;
+        updateTimerUI();
+    }
+
+    function skipTimer() {
+        AudioEngine.playClick();
+        pauseCountdown();
+        if (confirm("Пропустити цей таймер? Прогрес не зарахується.")) {
+            if (appState.timerType === 'focus') {
+                setTimerType('short');
+            } else {
+                setTimerType('focus');
+            }
+        }
+    }
+
+    // --- UI Update Engines ---
+    function updateTimerUI() {
+        const mins = Math.floor(appState.timeLeft / 60);
+        const secs = appState.timeLeft % 60;
+        const stringTime = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        
+        document.getElementById('timer-display').innerText = stringTime;
+        
+        // Update browser tab name
+        const typeEmoji = appState.timerType === 'focus' ? '📚' : '☕';
+        document.title = `${stringTime} ${typeEmoji} FocusFlow`;
+
+        // Update SVG circle stroke dashoffset
+        const circle = document.getElementById('timer-progress');
+        const radius = 110;
+        const circumference = 2 * Math.PI * radius; // Approx 691.15
+        
+        let percent = 100;
+        if (appState.currentTotalTime > 0) {
+            percent = (appState.timeLeft / appState.currentTotalTime) * 100;
+        }
+        
+        const offset = circumference - (percent / 100) * circumference;
+        circle.setAttribute('stroke-dashoffset', offset);
+    }
+
+    // --- Timer Complete Handler ---
+    function handleTimerComplete() {
+        pauseCountdown();
+        AudioEngine.playBell();
+        
+        if (appState.timerType === 'focus') {
+            // Process completed study session
+            appState.totalTomatoes++;
+            const minutesFocused = Math.floor(appState.currentTotalTime / 60);
+            appState.totalFocusMinutes += minutesFocused;
+
+            // Update daily calendar count
+            const today = getTodayDateString();
+            if (!appState.history[today]) {
+                appState.history[today] = 0;
+            }
+            appState.history[today]++;
+
+            // Streak system check
+            updateStreakSystem();
+
+            // Progress current active task
+            if (appState.activeTaskId) {
+                const task = appState.tasks.find(t => t.id === appState.activeTaskId);
+                if (task) {
+                    task.completed++;
+                    if (task.completed >= task.est) {
+                        task.done = true;
+                        showToast(`Завдання "${task.name}" виконано!`, 'emoji_events');
+                    }
+                }
+            }
+
+            // Gamification reward
+            addXp(100); // 100 XP bonus for completing whole Pomodoro!
+            
+            // Advance plant stage
+            growPlant();
+
+            // Unlock achievements checks
+            checkAchievements();
+
+            // Render rewards modal
+            showCelebrateModal(minutesFocused);
+            
+            saveData();
+            renderTasks();
+            
+            // Switch automatic focus recommendation
+            setTimerType('short');
+        } else {
+            // Completed break session
+            showToast("Перерва завершилась! Пора повертатись до занять.", "school");
+            setTimerType('focus');
+        }
+    }
+
+    // Streak logic calculation
+    function updateStreakSystem() {
+        const today = getTodayDateString();
+        const yesterday = getRelativeDateString(-1);
+        
+        if (appState.lastFocusDate === yesterday) {
+            appState.streak++;
+        } else if (appState.lastFocusDate !== today) {
+            appState.streak = 1;
+        }
+        appState.lastFocusDate = today;
+    }
+
+    // --- Student Gamification Engine (XP, Levels & Focus Plants) ---
+    function addXp(amount) {
+        appState.xp += amount;
+        const xpNeeded = appState.level * 100;
+        
+        if (appState.xp >= xpNeeded) {
+            appState.xp -= xpNeeded;
+            appState.level++;
+            showToast(`Рівень підвищено! Вітаємо з досягненням ${appState.level} рівня! 🎉`, 'grade');
+        }
+        
+        updateStudentLevelUI();
+        saveData();
+    }
+
+    function updateStudentLevelUI() {
+        document.getElementById('user-level').innerText = appState.level;
+        const xpNeeded = appState.level * 100;
+        const percent = Math.min((appState.xp / xpNeeded) * 100, 100);
+        document.getElementById('user-xp-bar').style.width = `${percent}%`;
+        document.getElementById('user-xp-text').innerText = `${appState.xp}/${xpNeeded} XP`;
+        
+        // Update Focus Rank
+        let rank = 'Бронза';
+        if (appState.level >= 10) rank = 'Еліта';
+        else if (appState.level >= 7) rank = 'Платина';
+        else if (appState.level >= 4) rank = 'Золото';
+        else if (appState.level >= 2) rank = 'Срібло';
+        
+        document.getElementById('focus-rank-badge').innerText = rank;
+        document.getElementById('stat-focus-rank').innerText = rank;
+    }
+
+    const PLANT_STAGES = [
+        { name: "Насіннячко", icon: "🌱", xpRequired: 0 },
+        { name: "Маленький Паросток", icon: "🪴", xpRequired: 150 },
+        { name: "Стебло з Листям", icon: "🌿", xpRequired: 400 },
+        { name: "Цвітучий Кущ", icon: "🌸", xpRequired: 800 },
+        { name: "Гігантський Золотий Томат!", icon: "🍅", xpRequired: 1500 }
+    ];
+
+    function growPlant() {
+        // Calculate stage based on accumulated lifetime XP
+        const totalAccumulatedXP = (appState.level - 1) * 100 + appState.xp;
+        let activeStageIndex = 0;
+        
+        for (let i = 0; i < PLANT_STAGES.length; i++) {
+            if (totalAccumulatedXP >= PLANT_STAGES[i].xpRequired) {
+                activeStageIndex = i;
+            }
+        }
+        
+        appState.plantStage = activeStageIndex + 1;
+        
+        // UI render
+        const currentStage = PLANT_STAGES[activeStageIndex];
+        const nextStage = PLANT_STAGES[activeStageIndex + 1];
+        
+        document.getElementById('plant-stage-icon').innerText = currentStage.icon;
+        document.getElementById('plant-stage-name').innerText = currentStage.name;
+        
+        if (nextStage) {
+            const currentPoints = totalAccumulatedXP - currentStage.xpRequired;
+            const pointsNeeded = nextStage.xpRequired - currentStage.xpRequired;
+            const percent = Math.min((currentPoints / pointsNeeded) * 100, 100);
+            
+            document.getElementById('plant-growth-bar').style.width = `${percent}%`;
+            document.getElementById('plant-growth-text').innerText = `До наступної стадії: ${nextStage.xpRequired - totalAccumulatedXP} XP`;
+        } else {
+            document.getElementById('plant-growth-bar').style.width = '100%';
+            document.getElementById('plant-growth-text').innerText = `Вітаємо! Твоя рослина повністю вирощена!`;
+        }
+    }
+
+    // --- Task Manager logic ---
+    function renderTasks() {
+        const container = document.getElementById('tasks-container');
+        container.innerHTML = '';
+
+        if (appState.tasks.length === 0) {
+            container.innerHTML = `
+                <div class="text-center py-6 text-on-surface-variant italic text-xs">
+                    Немає запланованих уроків. Додай предмет, щоб розпочати!
+                </div>
+            `;
+            return;
+        }
+
+        appState.tasks.forEach(task => {
+            const isSelected = appState.activeTaskId === task.id;
+            const bgClass = task.done 
+                ? 'bg-surface-container-high/40 border-outline-variant/10 opacity-60' 
+                : (isSelected ? 'bg-primary/10 border-primary' : 'bg-surface-container-high border-outline-variant/10');
+            
+            const itemHTML = `
+                <div onclick="selectTask(${task.id})" class="p-3 rounded-xl border ${bgClass} cursor-pointer flex items-center justify-between gap-2 transition-all hover:scale-[1.01]">
+                    <div class="flex items-center gap-3 overflow-hidden">
+                        <button onclick="toggleTaskDone(event, ${task.id})" class="material-symbols-outlined text-xl transition-all ${task.done ? 'text-secondary' : 'text-on-surface-variant hover:text-primary'}">
+                            ${task.done ? 'check_circle' : 'radio_button_unchecked'}
+                        </button>
+                        <div class="text-left overflow-hidden">
+                            <span class="text-[9px] uppercase font-bold text-on-surface-variant block leading-none">${task.subject}</span>
+                            <span class="text-xs font-semibold text-on-surface truncate block mt-0.5 ${task.done ? 'line-through text-on-surface-variant' : ''}">${task.name}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-[10px] font-bold text-primary font-mono bg-primary/10 px-2 py-0.5 rounded-full">
+                            🍅 ${task.completed}/${task.est}
+                        </span>
+                        <button onclick="deleteTask(event, ${task.id})" class="material-symbols-outlined text-sm text-on-surface-variant hover:text-error">
+                            delete
+                        </button>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', itemHTML);
+        });
+
+        // Update active task on main screen
+        const activeTask = appState.tasks.find(t => t.id === appState.activeTaskId);
+        const activeDisplay = document.getElementById('active-task-display');
+        
+        if (activeTask && !activeTask.done) {
+            activeDisplay.innerHTML = `<span class="text-secondary">${activeTask.subject}</span>: ${activeTask.name}`;
+        } else {
+            appState.activeTaskId = null;
+            activeDisplay.innerText = "Виберіть завдання з плану нижче";
+        }
+    }
+
+    function selectTask(taskId) {
+        AudioEngine.playClick();
+        const task = appState.tasks.find(t => t.id === taskId);
+        if (task && !task.done) {
+            appState.activeTaskId = taskId;
+        } else {
+            appState.activeTaskId = null;
+        }
+        saveData();
+        renderTasks();
+    }
+
+    function toggleTaskDone(event, taskId) {
+        event.stopPropagation();
+        AudioEngine.playClick();
+        const task = appState.tasks.find(t => t.id === taskId);
+        if (task) {
+            task.done = !task.done;
+            if (task.done) {
+                showToast("Вітаємо з виконанням завдання!", "task_alt");
+                addXp(50); // XP for finishing a task
+            }
+            saveData();
+            renderTasks();
+        }
+    }
+
+    function deleteTask(event, taskId) {
+        event.stopPropagation();
+        AudioEngine.playClick();
+        appState.tasks = appState.tasks.filter(t => t.id !== taskId);
+        if (appState.activeTaskId === taskId) {
+            appState.activeTaskId = null;
+        }
+        saveData();
+        renderTasks();
+    }
+
+    // Modal forms controls
+    function openAddTaskModal() {
+        AudioEngine.playClick();
+        const modal = document.getElementById('modal-add-task');
+        modal.classList.remove('opacity-0', 'pointer-events-none');
+    }
+
+    function closeAddTaskModal() {
+        AudioEngine.playClick();
+        const modal = document.getElementById('modal-add-task');
+        modal.classList.add('opacity-0', 'pointer-events-none');
+    }
+
+    function addNewTask() {
+        const nameInput = document.getElementById('task-name-input');
+        const subjectSelect = document.getElementById('task-subject-input');
+        const estInput = document.getElementById('task-est-tomatoes');
+
+        if (!nameInput.value.trim()) {
+            alert("Будь ласка, введіть назву завдання!");
+            return;
+        }
+
+        const newTask = {
+            id: Date.now(),
+            name: nameInput.value.trim(),
+            subject: subjectSelect.value,
+            est: parseInt(estInput.value) || 1,
+            completed: 0,
+            done: false
+        };
+
+        appState.tasks.push(newTask);
+        appState.activeTaskId = newTask.id; // Automatically focus newly added task
+        
+        saveData();
+        renderTasks();
+        closeAddTaskModal();
+        
+        // Clean up form
+        nameInput.value = '';
+        showToast("Завдання додано!", "add_task");
+    }
+
+    // --- Toast / Notification Helper ---
+    function showToast(message, iconName = 'task_alt') {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-icon').innerText = iconName;
+        document.getElementById('toast-message').innerText = message;
+        
+        toast.classList.remove('opacity-0', 'pointer-events-none');
+        toast.classList.add('opacity-100');
+        
+        setTimeout(() => {
+            toast.classList.remove('opacity-100');
+            toast.classList.add('opacity-0', 'pointer-events-none');
+        }, 3000);
+    }
+
+    // --- Celebrate Modal Controls ---
+    function showCelebrateModal(minutes) {
+        document.getElementById('celebrate-achievement-desc').innerText = `Ти успішно закінчив свій навчальний Помодоро (${minutes} хвилин) та виростив новий Томат!`;
+        const modal = document.getElementById('modal-celebrate');
+        modal.classList.remove('opacity-0', 'pointer-events-none');
+    }
+
+    function closeCelebrateModal() {
+        AudioEngine.playClick();
+        const modal = document.getElementById('modal-celebrate');
+        modal.classList.add('opacity-0', 'pointer-events-none');
+    }
+
+    // --- Dynamic Statistics Builder ---
+    let statsCurrentYear = 2026;
+    let statsCurrentMonth = 4; // May (0-indexed, so 4 is May)
+
+    function refreshStatsView() {
+        document.getElementById('stat-total-tomatoes').innerText = appState.totalTomatoes;
+        document.getElementById('stat-streak').innerText = appState.streak;
+        document.getElementById('stat-total-time').innerText = `${appState.totalFocusMinutes} хв`;
+        
+        // Random motivational text
+        const randomItem = MOTIVATION_QUOTES[Math.floor(Math.random() * MOTIVATION_QUOTES.length)];
+        document.getElementById('motivation-quote').innerText = `"${randomItem.quote}"`;
+        document.getElementById('motivation-subtitle').innerText = randomItem.subtitle;
+
+        // Build charts
+        buildWeeklyChart();
+        buildCalendar();
+    }
+
+    function buildWeeklyChart() {
+        // Calculate dynamic weekly statistics
+        const daysOfWeek = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+        let weeklyTotal = 0;
+        
+        // Calculate heights corresponding to the last 7 days starting Monday
+        // Get index offset to find days dynamically
+        const currentDayIndex = new Date().getDay(); // 0 is Sunday, 1 is Monday
+        const offsetToMon = currentDayIndex === 0 ? -6 : 1 - currentDayIndex;
+
+        for (let i = 0; i < 7; i++) {
+            const relativeDate = getRelativeDateString(offsetToMon + i);
+            const count = appState.history[relativeDate] || 0;
+            weeklyTotal += count;
+            
+            // Render bar heights
+            const fillElement = document.getElementById(`bar-${daysOfWeek[i]}-fill`);
+            if (fillElement) {
+                // Max height corresponding to 6 tomatoes in a day (100%)
+                const heightPercent = Math.min((count / 6) * 100, 100);
+                fillElement.style.height = `${heightPercent}%`;
+            }
+        }
+
+        const avg = (weeklyTotal / 7).toFixed(1);
+        document.getElementById('stat-weekly-avg').innerText = `В середньому: ${avg} сесії / день`;
+    }
+
+    function buildCalendar() {
+        const monthNames = [
+            "Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень",
+            "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень"
+        ];
+        
+        document.getElementById('calendar-title').innerText = `${monthNames[statsCurrentMonth]} ${statsCurrentYear}`;
+        
+        const container = document.getElementById('calendar-days');
+        container.innerHTML = '';
+
+        // Days in active Month structure
+        const firstDay = new Date(statsCurrentYear, statsCurrentMonth, 1);
+        const lastDay = new Date(statsCurrentYear, statsCurrentMonth + 1, 0);
+        
+        // Get day of week for the first day (offsetting so Monday is index 0)
+        let startOffset = firstDay.getDay() - 1;
+        if (startOffset < 0) startOffset = 6; // Sunday becomes 6
+        
+        // Add previous month placeholders
+        for (let i = 0; i < startOffset; i++) {
+            container.insertAdjacentHTML('beforeend', `<div class="py-2 opacity-20 text-[10px]">-</div>`);
+        }
+
+        const todayStr = getTodayDateString();
+
+        // Populate actual month days
+        const totalDays = lastDay.getDate();
+        for (let day = 1; day <= totalDays; day++) {
+            const formattedMonth = String(statsCurrentMonth + 1).padStart(2, '0');
+            const formattedDay = String(day).padStart(2, '0');
+            const dateStr = `${statsCurrentYear}-${formattedMonth}-${formattedDay}`;
+            
+            const count = appState.history[dateStr] || 0;
+            const isToday = todayStr === dateStr;
+
+            // Generate Tomato icons inside cells
+            let tomatoVisuals = '';
+            if (count > 0) {
+                tomatoVisuals = `<div class="flex justify-center gap-[1px] mt-1 flex-wrap">`;
+                for (let t = 0; t < Math.min(count, 3); t++) {
+                    tomatoVisuals += `<span class="material-symbols-outlined text-primary text-[8px]" style="font-variation-settings: 'FILL' 1;">nutrition</span>`;
+                }
+                tomatoVisuals += `</div>`;
+            }
+
+            const cellClass = isToday 
+                ? 'bg-primary/20 ring-1 ring-primary/50' 
+                : (count > 0 ? 'bg-surface-container' : '');
+
+            const fontClass = isToday 
+                ? 'text-primary font-bold' 
+                : 'text-on-surface';
+
+            const dayHTML = `
+                <div class="relative flex flex-col items-center justify-center py-1.5 rounded-lg min-h-[42px] ${cellClass}">
+                    <span class="text-xs ${fontClass}">${day}</span>
+                    ${tomatoVisuals}
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', dayHTML);
+        }
+    }
+
+    function changeMonth(direction) {
+        AudioEngine.playClick();
+        statsCurrentMonth += direction;
+        if (statsCurrentMonth > 11) {
+            statsCurrentMonth = 0;
+            statsCurrentYear++;
+        } else if (statsCurrentMonth < 0) {
+            statsCurrentMonth = 11;
+            statsCurrentYear--;
+        }
+        buildCalendar();
+    }
+
+    // --- Achievements Logic Engine ---
+    function refreshBadgesView() {
+        const badges = [
+            { id: 'first-step', unlocked: appState.totalTomatoes >= 1 },
+            { id: 'marathon', unlocked: appState.streak >= 3 },
+            { id: 'master', unlocked: appState.totalTomatoes >= 10 },
+            { id: 'botanist', unlocked: appState.level >= 5 }
+        ];
+
+        badges.forEach(badge => {
+            const el = document.getElementById(`badge-${badge.id}`);
+            if (el) {
+                const iconContainer = el.querySelector('.badge-icon');
+                const iconSpan = el.querySelector('.material-symbols-outlined');
+                
+                if (badge.unlocked) {
+                    el.classList.remove('opacity-60', 'grayscale');
+                    el.classList.add('bg-primary-container/20', 'border-primary/30', 'shadow-md');
+                    iconContainer.className = "w-14 h-14 bg-primary-container rounded-full flex items-center justify-center mb-2 badge-icon shadow-lg shadow-primary-container/20";
+                    iconSpan.className = "material-symbols-outlined text-2xl text-on-primary-container";
+                    iconSpan.style.fontVariationSettings = "'FILL' 1";
+                } else {
+                    el.classList.add('opacity-60', 'grayscale');
+                    el.classList.remove('bg-primary-container/20', 'border-primary/30', 'shadow-md');
+                    iconContainer.className = "w-14 h-14 bg-surface-container-highest rounded-full flex items-center justify-center mb-2 badge-icon";
+                    iconSpan.className = "material-symbols-outlined text-2xl text-outline-variant";
+                    iconSpan.style.fontVariationSettings = "'FILL' 0";
+                }
+            }
+        });
+
+        // Set student tip of the day randomly
+        document.getElementById('student-tip').innerText = STUDENT_TIPS[Math.floor(Math.random() * STUDENT_TIPS.length)];
+    }
+
+    function checkAchievements() {
+        if (appState.totalTomatoes >= 1 && !appState.unlockedBadges.includes('first-step')) {
+            appState.unlockedBadges.push('first-step');
+            showToast("Розблоковано значок: 'Перший крок'! 🎓", "workspace_premium");
+        }
+        if (appState.streak >= 3 && !appState.unlockedBadges.includes('marathon')) {
+            appState.unlockedBadges.push('marathon');
+            showToast("Розблоковано значок: 'Гарячий стрік'! 🔥", "workspace_premium");
+        }
+        if (appState.totalTomatoes >= 10 && !appState.unlockedBadges.includes('master')) {
+            appState.unlockedBadges.push('master');
+            showToast("Розблоковано значок: 'Майстер фокусу'! ⭐", "workspace_premium");
+        }
+        if (appState.level >= 5 && !appState.unlockedBadges.includes('botanist')) {
+            appState.unlockedBadges.push('botanist');
+            showToast("Розблоковано значок: 'Супер-Учень'! 🧠", "workspace_premium");
+        }
+    }
+
+    // --- Settings Engine ---
+    function refreshSettingsView() {
+        document.getElementById('input-focus-time').value = customFocusPreset;
+        document.getElementById('input-short-time').value = customShortPreset;
+        document.getElementById('input-long-time').value = customLongPreset;
+        document.getElementById('sound-type').value = appState.soundPreference;
+        document.getElementById('toggle-click-sounds').checked = appState.clickSoundsEnabled;
+    }
+
+    function saveCustomSettings() {
+        AudioEngine.playClick();
+        const focusMin = parseInt(document.getElementById('input-focus-time').value) || 25;
+        const shortMin = parseInt(document.getElementById('input-short-time').value) || 5;
+        const longMin = parseInt(document.getElementById('input-long-time').value) || 15;
+        const selectedSound = document.getElementById('sound-type').value;
+        const clickEnabled = document.getElementById('toggle-click-sounds').checked;
+
+        customFocusPreset = Math.max(1, Math.min(focusMin, 90));
+        customShortPreset = Math.max(1, Math.min(shortMin, 45));
+        customLongPreset = Math.max(1, Math.min(longMin, 60));
+        appState.soundPreference = selectedSound;
+        appState.clickSoundsEnabled = clickEnabled;
+
+        saveData();
+        showToast("Налаштування успішно збережено!", "settings");
+
+        // Sync currently loaded preset time based on selected mode
+        if (appState.timerStatus === 'paused') {
+            setTimerType(appState.timerType);
+        }
+    }
+
+    function applyPreset(focus, short, long) {
+        AudioEngine.playClick();
+        document.getElementById('input-focus-time').value = focus;
+        document.getElementById('input-short-time').value = short;
+        document.getElementById('input-long-time').value = long;
+        
+        customFocusPreset = focus;
+        customShortPreset = short;
+        customLongPreset = long;
+        
+        saveData();
+        showToast("Учнівський пресет застосовано!", "auto_awesome");
+        
+        if (appState.timerStatus === 'paused') {
+            setTimerType(appState.timerType);
+        }
+    }
+
+    function resetFullAppProgress() {
+        if (confirm("Ви впевнені, що хочете видалити весь прогрес? Цю дію неможливо скасувати!")) {
+            localStorage.removeItem('focusflow_student_data');
+            location.reload();
+        }
+    }
+
+    // --- Initial System Boot ---
+    window.onload = function() {
+        loadSavedData();
+        updateStudentLevelUI();
+        growPlant();
+        renderTasks();
+        
+        // Initialize default timer
+        setTimerType('focus');
+    }
+</script>
+</body>
+</html>
+
